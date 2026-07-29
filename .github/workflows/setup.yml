@@ -104,8 +104,8 @@ jobs:
           set -e
           mkdir -p repo/.github/workflows
           cp \
-            central/.github/workflows/AI_TRIGGER.yml \
-            repo/.github/workflows/ai-trigger.yml
+            central/.github/workflows/test.yml \
+            repo/.github/workflows/test.yml
       - name: Replace placeholders
         env:
           TARGET_BRANCH: ${{ steps.inputs.outputs.target_branch }}
