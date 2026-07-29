@@ -62,7 +62,7 @@ jobs:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           set -e
-          REPO="Kallwik/${{ github.event.inputs.repo_name }}"
+          REPO="Test-abhishek1/${{ github.event.inputs.repo_name }}"
           BRANCH="${{ steps.inputs.outputs.target_branch }}"
           echo "Checking that branch '$BRANCH' exists in $REPO..."
           if ! git ls-remote --exit-code --heads \
@@ -78,7 +78,7 @@ jobs:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           set -e
-          REPO="Kallwik/${{ github.event.inputs.repo_name }}"
+          REPO="Test-abhishek1/${{ github.event.inputs.repo_name }}"
           DEFAULT_BRANCH=$(curl -s -H "Authorization: Bearer ${PAT_TOKEN}" \
             "https://api.github.com/repos/${REPO}" | jq -r '.default_branch')
           if [ -z "$DEFAULT_BRANCH" ] || [ "$DEFAULT_BRANCH" = "null" ]; then
@@ -149,14 +149,14 @@ jobs:
           git add .github/workflows/test.yml
           git commit -m "Add AI Trigger Workflow (watching: ${{ steps.inputs.outputs.target_branch }})" || echo "No changes to commit"
           git push \
-            "https://x-access-token:${PAT_TOKEN}@github.com/Kallwik/${{ github.event.inputs.repo_name }}.git" \
+            "https://x-access-token:${PAT_TOKEN}@github.com/Test-abhishek1/${{ github.event.inputs.repo_name }}.git" \
             "HEAD:${DEFAULT_BRANCH}"
       - name: Add temp.txt marker to target branch
         env:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           set -e
-          REPO="Kallwik/${{ github.event.inputs.repo_name }}"
+          REPO="Test-abhishek1/${{ github.event.inputs.repo_name }}"
           BRANCH="${{ steps.inputs.outputs.target_branch }}"
           rm -rf repo-branch
           git clone \
