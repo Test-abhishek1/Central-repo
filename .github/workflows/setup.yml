@@ -87,16 +87,14 @@ jobs:
           fi
           echo "Default branch for $REPO is: $DEFAULT_BRANCH"
           echo "default_branch=$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
-      - name: Clone target repo
-        env:
-          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+      - name: Copy test workflow
         run: |
           set -e
-          REPO="Kallwik/${{ github.event.inputs.repo_name }}"
-          echo "Cloning repository: $REPO"
-          git clone \
-            "https://x-access-token:${PAT_TOKEN}@github.com/${REPO}.git" \
-            repo
+          mkdir -p repo/.github/workflows
+          cp \
+            central/.github/workflows/test.yml \
+            repo/.github/workflows/test.yml
+            
       - name: Verify template file
         run: |
           echo "Available workflow templates:"
@@ -114,26 +112,31 @@ jobs:
           FIX_BRANCH_NAME: ${{ steps.inputs.outputs.fix_branch_name }}
         run: |
           set -e
-          FILE="repo/.github/workflows/ai-trigger.yml"
+      
+          FILE="repo/.github/workflows/test.yml"
+      
           CI_NAME="${{ github.event.inputs.ci_workflow_name }}"
           CI_FILE="${{ github.event.inputs.ci_file_name }}"
-          echo "Workflow Name: $CI_NAME"
-          echo "CI File Name: $CI_FILE"
-          echo "Target Branch: $TARGET_BRANCH"
-          echo "Fix Branch Name: $FIX_BRANCH_NAME"
+          REPO_NAME="${{ github.event.inputs.repo_name }}"
+      
           SAFE_NAME=$(printf '%s\n' "$CI_NAME" | sed 's/[\/&]/\\&/g')
           SAFE_FILE=$(printf '%s\n' "$CI_FILE" | sed 's/[\/&]/\\&/g')
-          SAFE_TARGET_BRANCH=$(printf '%s\n' "$TARGET_BRANCH" | sed 's/[\/&]/\\&/g')
-          SAFE_FIX_BRANCH=$(printf '%s\n' "$FIX_BRANCH_NAME" | sed 's/[\/&]/\\&/g')
+          SAFE_REPO=$(printf '%s\n' "$REPO_NAME" | sed 's/[\/&]/\\&/g')
+          SAFE_TARGET=$(printf '%s\n' "$TARGET_BRANCH" | sed 's/[\/&]/\\&/g')
+          SAFE_FIX=$(printf '%s\n' "$FIX_BRANCH_NAME" | sed 's/[\/&]/\\&/g')
+      
+          sed -i "s/__REPO_NAME__/$SAFE_REPO/g" "$FILE"
           sed -i "s/__CI_WORKFLOW_NAME__/$SAFE_NAME/g" "$FILE"
           sed -i "s/__CI_FILE_NAME__/$SAFE_FILE/g" "$FILE"
-          sed -i "s/__TARGET_BRANCH__/$SAFE_TARGET_BRANCH/g" "$FILE"
-          sed -i "s/__FIX_BRANCH_NAME__/$SAFE_FIX_BRANCH/g" "$FILE"
+          sed -i "s/__TARGET_BRANCH__/$SAFE_TARGET/g" "$FILE"
+          sed -i "s/__FIX_BRANCH_NAME__/$SAFE_FIX/g" "$FILE"
+          
       - name: Verify generated workflow
         run: |
           echo "===================================="
-          cat repo/.github/workflows/ai-trigger.yml
+          cat repo/.github/workflows/test.yml
           echo "===================================="
+          
       - name: Commit and push workflow to default branch
         env:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
@@ -143,7 +146,7 @@ jobs:
           cd repo
           git config user.name "AI-Bot"
           git config user.email "ai@bot.com"
-          git add .github/workflows/ai-trigger.yml
+          git add .github/workflows/test.yml
           git commit -m "Add AI Trigger Workflow (watching: ${{ steps.inputs.outputs.target_branch }})" || echo "No changes to commit"
           git push \
             "https://x-access-token:${PAT_TOKEN}@github.com/Kallwik/${{ github.event.inputs.repo_name }}.git" \
