@@ -1,4 +1,4 @@
-name: Setup AI Trigger
+name: Setup Trigger
 on:
   workflow_dispatch:
     inputs:
